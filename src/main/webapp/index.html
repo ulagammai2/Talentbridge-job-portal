@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TalentBridge — Job Portal & ATS</title>
+  <link rel="stylesheet" href="css/main.css"/>
+</head>
+<body>
+
+<!-- ══ Toast Container ════════════════════════════════════════════════════ -->
+<div id="toast-container"></div>
+
+<!-- ══ Hamburger ═════════════════════════════════════════════════════════ -->
+<button class="hamburger" id="hamburger" aria-label="Menu">
+  <span></span><span></span><span></span>
+</button>
+
+<!-- ══ Login Section ══════════════════════════════════════════════════════ -->
+<div id="login-section" class="login-page" style="display:none">
+  <div class="login-glow-1"></div>
+  <div class="login-glow-2"></div>
+  <div style="width:100%;max-width:430px;position:relative">
+    <div class="login-header">
+      <div class="login-brand">
+        <div class="brand-icon">💼</div>
+        <h1>TalentBridge</h1>
+      </div>
+      <p style="color:var(--muted);font-size:14px">Your career. Your future. Simplified.</p>
+    </div>
+    <div class="login-card">
+      <!-- Tab Bar -->
+      <div class="login-tab-bar">
+        <button class="login-tab" data-type="admin"     onclick="switchLoginTab('admin')">Admin</button>
+        <button class="login-tab" data-type="recruiter" onclick="switchLoginTab('recruiter')">Recruiter</button>
+        <button class="login-tab active" data-type="jobseeker" onclick="switchLoginTab('jobseeker')">Job Seeker</button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="login-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input id="login-email" class="form-control" type="email" placeholder="you@example.com"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input id="login-password" class="form-control" type="password" placeholder="••••••••"
+                   onkeydown="if(event.key==='Enter') doLogin(currentLoginType)"/>
+          </div>
+          <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center"
+                  onclick="doLogin(currentLoginType)">Sign In →</button>
+        </div>
+        <div class="hint-box">
+          <div class="hint-title">Demo Credentials</div>
+          <div class="hint-row">Email: <strong id="hint-email">alex@gmail.com</strong></div>
+          <div class="hint-row">Password: <strong id="hint-pass">seek123</strong></div>
+        </div>
+        <div id="register-link-row" style="text-align:center;margin-top:14px;font-size:13px;color:var(--muted)">
+          New? <a href="#" onclick="showRegister()">Create a <span id="register-link-text">Job Seeker</span> account</a>
+        </div>
+      </div>
+
+      <!-- Register Form -->
+      <div id="register-form" style="display:none">
+        <h3 style="font-family:var(--font-head);font-weight:700;margin-bottom:16px">Create Account</h3>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Account Type</label><select id="reg-type" class="form-control" onchange="renderRegisterFields()"><option value="jobseeker">Job Seeker</option><option value="recruiter">Recruiter</option><option value="admin">Admin</option></select></div>
+          <div class="form-group"><label class="form-label">Full Name <span class="req">*</span></label><input id="reg-name" class="form-control" placeholder="Jane Smith"/></div>
+          <div class="form-group"><label class="form-label">Email <span class="req">*</span></label><input id="reg-email" class="form-control" type="email" placeholder="jane@email.com"/></div>
+          <div class="form-group"><label class="form-label">Password <span class="req">*</span></label><input id="reg-password" class="form-control" type="password" placeholder="••••••••"/></div>
+          <div class="form-group"><label class="form-label">Phone</label><input id="reg-phone" class="form-control" placeholder="+1 555-0000"/></div>
+          <div id="reg-jobseeker-fields">
+            <div class="form-group"><label class="form-label">Education</label><input id="reg-education" class="form-control" placeholder="B.Sc. Computer Science"/></div>
+            <div class="form-group"><label class="form-label">Experience</label><input id="reg-experience" class="form-control" placeholder="3 years in frontend dev"/></div>
+            <div class="form-group"><label class="form-label">Skills (comma-separated)</label><input id="reg-skills" class="form-control" placeholder="React, TypeScript, CSS"/></div>
+            <div class="form-group"><label class="form-label">Resume Link</label><input id="reg-resume" class="form-control" placeholder="https://drive.google.com/..."/></div>
+          </div>
+          <div id="reg-recruiter-fields" style="display:none">
+            <div class="form-group"><label class="form-label">Designation</label><input id="reg-designation" class="form-control" placeholder="HR Lead"/></div>
+            <div class="form-group"><label class="form-label">Company Name</label><input id="reg-company-name" class="form-control" placeholder="NovaTech"/></div>
+            <div class="form-group"><label class="form-label">Company Email</label><input id="reg-company-email" class="form-control" type="email" placeholder="hr@company.com"/></div>
+            <div class="form-group"><label class="form-label">Company Address</label><textarea id="reg-company-address" class="form-control" placeholder="123 Business Rd, City"></textarea></div>
+          </div>
+          <button class="btn btn-success btn-lg" style="width:100%;justify-content:center" onclick="doRegister()">Create Account</button>
+          <div style="text-align:center;font-size:13px;color:var(--muted)">Already have an account? <a href="#" onclick="showLoginForm()">Sign in</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ Main App ════════════════════════════════════════════════════════════ -->
+<div id="app" style="display:none">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">💼</div>
+        <h1>TalentBridge</h1>
+      </div>
+      <div class="role-chip">Signed in as <span id="sidebar-role"></span></div>
+      <div style="font-size:13px;font-weight:600;margin-top:6px;color:var(--subtle)" id="sidebar-name"></div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+    <div class="sidebar-footer">
+      <button class="nav-item" onclick="doLogout()" style="color:var(--red)">
+        <span class="nav-icon">🚪</span> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- ══ ADMIN PAGES ══════════════════════════════════════════════════ -->
+
+    <!-- Admin Dashboard -->
+    <div class="page" id="page-dashboard">
+      <div class="page-header">
+        <h2>Admin Dashboard</h2>
+        <p>Platform overview at a glance</p>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(59,130,246,.15)">👥</div>
+          <div><div class="stat-value" style="color:var(--accent)" id="stat-recruiters">—</div><div class="stat-label">Recruiters</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(139,92,246,.15)">🧑‍💼</div>
+          <div><div class="stat-value" style="color:var(--purple)" id="stat-seekers">—</div><div class="stat-label">Job Seekers</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(16,185,129,.15)">💼</div>
+          <div><div class="stat-value" style="color:var(--green)" id="stat-jobs">—</div><div class="stat-label">Active Jobs</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(245,158,11,.15)">📋</div>
+          <div><div class="stat-value" style="color:var(--orange)" id="stat-applications">—</div><div class="stat-label">Applications</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(239,68,68,.15)">🚩</div>
+          <div><div class="stat-value" style="color:var(--red)" id="stat-reports">—</div><div class="stat-label">Open Reports</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(245,158,11,.15)">⏳</div>
+          <div><div class="stat-value" style="color:var(--orange)" id="stat-pendingverif">—</div><div class="stat-label">Pending Verif.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recruiters -->
+    <div class="page" id="page-recruiters">
+      <div class="page-header-row">
+        <div class="page-header" style="margin:0">
+          <h2>Recruiters</h2><p>Manage recruiter accounts</p>
+          <div style="margin-top:12px"><input id="recruiter-search" placeholder="Search by name, email, or company..." style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px" oninput="loadRecruiters()"></div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Name</th><th>Email</th><th>Company</th><th>Designation</th>
+            <th>Status</th><th>Verification</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="recruiter-tbody"><tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Job Seekers -->
+    <div class="page" id="page-seekers">
+      <div class="page-header">
+        <h2>Job Seekers</h2><p>All registered job seekers</p>
+        <div style="margin-top:12px"><input id="seeker-search" placeholder="Search by name or email..." style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px" oninput="loadSeekers()"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Name</th><th>Email</th><th>Education</th><th>Skills</th><th>Status</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="seeker-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Job Listings (Admin) -->
+    <div class="page" id="page-jobs">
+      <div class="page-header"><h2>Job Listings</h2><p>All active job postings on the platform</p>
+        <div style="margin-top:12px"><input id="admin-jobs-search" placeholder="Search by title or company..." style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px" oninput="loadAdminJobs()"></div></div>
+      <div id="admin-jobs-container"></div>
+    </div>
+
+    <!-- Applications (Admin) -->
+    <div class="page" id="page-applications">
+      <div class="page-header"><h2>All Applications</h2><p>Platform-wide application tracker</p></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Job Title</th><th>Company</th><th>Applicant</th><th>Applied</th><th>Status</th></tr></thead>
+          <tbody id="admin-app-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Verifications -->
+    <div class="page" id="page-verifications">
+      <div class="page-header">
+        <h2>Recruiter Verifications</h2>
+        <p>Review and approve recruiter credentials</p>
+      </div>
+      <div id="verifications-container"></div>
+    </div>
+
+    <!-- Reports -->
+    <div class="page" id="page-reports">
+      <div class="page-header"><h2>Reported Jobs</h2><p>Review flagged job listings</p></div>
+      <div id="reports-container"></div>
+    </div>
+
+    <!-- ══ RECRUITER PAGES ══════════════════════════════════════════════ -->
+
+    <!-- Recruiter Dashboard -->
+    <div class="page" id="page-rec-dashboard">
+      <div class="page-header"><h2>Recruiter Dashboard</h2><p>Manage your postings and applicants</p></div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(59,130,246,.15)">💼</div><div><div class="stat-value" style="color:var(--accent)" id="rec-stat-jobs">—</div><div class="stat-label">My Jobs</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(16,185,129,.15)">📋</div><div><div class="stat-value" style="color:var(--green)" id="rec-stat-apps">—</div><div class="stat-label">Applications</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(245,158,11,.15)">⏳</div><div><div class="stat-value" style="color:var(--orange)" id="rec-stat-review">—</div><div class="stat-label">Under Review</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(139,92,246,.15)">✅</div><div><div class="stat-value" style="color:var(--purple)" id="rec-stat-accepted">—</div><div class="stat-label">Accepted</div></div></div>
+      </div>
+      <div class="card">
+        <h4 style="font-family:var(--font-head);font-weight:700;margin-bottom:16px">Recent Applications</h4>
+        <div class="table-wrap" style="border:none">
+          <table>
+            <thead><tr><th>Job</th><th>Applicant</th><th>Applied</th><th>Status</th></tr></thead>
+            <tbody id="rec-recent-apps"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recruiter Jobs -->
+    <div class="page" id="page-rec-jobs">
+      <div class="page-header-row">
+        <div class="page-header" style="margin:0"><h2>My Job Listings</h2><p>Post and manage your openings</p></div>
+        <button class="btn btn-primary" onclick="openModal('modal-add-job')">+ Post Job</button>
+      </div>
+      <div id="rec-jobs-container"></div>
+    </div>
+
+    <!-- Recruiter Applications -->
+    <div class="page" id="page-rec-applications">
+      <div class="page-header"><h2>Applications Received</h2><p>All applicants across your listings</p></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Job</th><th>Applicant</th><th>Email</th><th>Applied</th><th>Status</th></tr></thead>
+          <tbody id="rec-app-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Recruiter Verification -->
+    <div class="page" id="page-rec-verify">
+      <div class="page-header"><h2>Company Verification</h2><p>Submit your company credentials for admin review</p></div>
+      <div id="rec-verify-container"></div>
+    </div>
+
+    <!-- ══ JOB SEEKER PAGES ════════════════════════════════════════════ -->
+
+    <!-- Seeker Dashboard -->
+    <div class="page" id="page-sk-dashboard">
+      <div class="page-header"><h2>My Dashboard</h2><p>Track your job hunt journey</p></div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(59,130,246,.15)">📤</div><div><div class="stat-value" style="color:var(--accent)" id="sk-stat-applied">—</div><div class="stat-label">Applied</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(245,158,11,.15)">⏳</div><div><div class="stat-value" style="color:var(--orange)" id="sk-stat-review">—</div><div class="stat-label">Under Review</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(16,185,129,.15)">🎉</div><div><div class="stat-value" style="color:var(--green)" id="sk-stat-accepted">—</div><div class="stat-label">Accepted</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(239,68,68,.15)">❌</div><div><div class="stat-value" style="color:var(--red)" id="sk-stat-rejected">—</div><div class="stat-label">Rejected</div></div></div>
+      </div>
+      <div class="card">
+        <h4 style="font-family:var(--font-head);font-weight:700;margin-bottom:16px">Recent Applications</h4>
+        <div class="table-wrap" style="border:none">
+          <table>
+            <thead><tr><th>Job</th><th>Company</th><th>Applied</th><th>Status</th></tr></thead>
+            <tbody id="sk-recent-apps"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Browse Jobs -->
+    <div class="page" id="page-sk-browse">
+      <div class="page-header-row">
+        <div class="page-header" style="margin:0"><h2>Browse Jobs</h2><p id="browse-count"></p></div>
+      </div>
+      <div class="search-bar">
+        <input id="search-q" class="form-control" placeholder="🔍 Search by title, company, location..."
+               oninput="loadBrowseJobs(this.value, document.getElementById('search-type').value)"/>
+        <select id="search-type" class="form-control" style="max-width:160px"
+                onchange="loadBrowseJobs(document.getElementById('search-q').value, this.value)">
+          <option value="">All Types</option>
+          <option value="Full-time">Full-time</option>
+          <option value="Part-time">Part-time</option>
+          <option value="Contract">Contract</option>
+          <option value="Internship">Internship</option>
+        </select>
+      </div>
+      <div id="browse-jobs-container"></div>
+    </div>
+
+    <!-- My Applications -->
+    <div class="page" id="page-sk-applications">
+      <div class="page-header"><h2>My Applications</h2><p>Track all your job applications</p></div>
+      <div id="my-apps-container"></div>
+    </div>
+
+    <!-- My Profile -->
+    <div class="page" id="page-sk-profile">
+      <div class="page-header"><h2>My Profile</h2><p>Update your job seeker profile</p></div>
+      <div style="max-width:600px">
+        <div class="card" style="margin-bottom:16px;display:flex;align-items:center;gap:16px">
+          <div id="prof-avatar" style="width:60px;height:60px;border-radius:14px;background:rgba(139,92,246,.2);display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:800;font-size:26px;color:var(--purple)">?</div>
+          <div>
+            <div id="prof-name" style="font-family:var(--font-head);font-weight:700;font-size:18px"></div>
+            <div id="prof-email" style="font-size:13px;color:var(--muted)"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="form-row">
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Full Name</label><input id="pf-name" class="form-control"/></div>
+              <div class="form-group"><label class="form-label">Phone</label><input id="pf-phone" class="form-control"/></div>
+            </div>
+            <div class="form-group"><label class="form-label">Education</label><input id="pf-edu" class="form-control"/></div>
+            <div class="form-group"><label class="form-label">Experience</label><input id="pf-exp" class="form-control"/></div>
+            <div class="form-group"><label class="form-label">Skills (comma-separated)</label><input id="pf-skills" class="form-control"/></div>
+            <div class="form-group"><label class="form-label">Resume Link</label><input id="pf-resume" class="form-control" type="url"/></div>
+            <div class="form-actions"><button class="btn btn-success" onclick="saveProfile()">💾 Save Profile</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══ MODALS ══════════════════════════════════════════════════════════════ -->
+
+<!-- Verify Decision -->
+<div class="modal-overlay" id="modal-verify" style="display:none" onclick="if(event.target===this)closeModal('modal-verify')">
+  <div class="modal">
+    <div class="modal-header"><h3 id="verify-modal-title">Verification Decision</h3><button class="modal-close" onclick="closeModal('modal-verify')">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="verify-id"/>
+      <input type="hidden" id="verify-action"/>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Remarks / Notes</label>
+          <textarea id="verify-remarks" class="form-control" placeholder="Optional notes for the recruiter..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-ghost" onclick="closeModal('modal-verify')">Cancel</button>
+          <button class="btn btn-primary" onclick="submitVerifyDecision()">Confirm Decision</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Post Job (Recruiter) -->
+<div class="modal-overlay" id="modal-add-job" style="display:none" onclick="if(event.target===this)closeModal('modal-add-job')">
+  <div class="modal modal-wide">
+    <div class="modal-header"><h3>Post New Job</h3><button class="modal-close" onclick="closeModal('modal-add-job')">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Job Title <span class="req">*</span></label><input id="aj-title" class="form-control" placeholder="Senior Engineer"/></div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Company Name</label><input id="aj-company" class="form-control" placeholder="Acme Corp"/></div>
+          <div class="form-group"><label class="form-label">Company Email</label><input id="aj-cemail" class="form-control" type="email" placeholder="hr@acme.com"/></div>
+          <div class="form-group"><label class="form-label">Location</label><input id="aj-location" class="form-control" placeholder="Remote / City, State"/></div>
+          <div class="form-group"><label class="form-label">Salary Range</label><input id="aj-salary" class="form-control" placeholder="$80k–$100k"/></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Job Type</label>
+          <select id="aj-type" class="form-control">
+            <option>Full-time</option><option>Part-time</option><option>Contract</option><option>Internship</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Job Description</label><textarea id="aj-desc" class="form-control" placeholder="Describe the role, responsibilities, requirements..."></textarea></div>
+        <div class="form-group"><label class="form-label">Skills Required (comma-separated)</label><input id="aj-skills" class="form-control" placeholder="React, TypeScript, CSS"/></div>
+        <div class="form-actions">
+          <button class="btn btn-ghost" onclick="closeModal('modal-add-job')">Cancel</button>
+          <button class="btn btn-primary" onclick="submitAddJob()">Post Job</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- View Applicants (Recruiter) -->
+<div class="modal-overlay" id="modal-applicants" style="display:none" onclick="if(event.target===this)closeModal('modal-applicants')">
+  <div class="modal modal-wide">
+    <div class="modal-header"><h3 id="applicants-modal-title">Applicants</h3><button class="modal-close" onclick="closeModal('modal-applicants')">&times;</button></div>
+    <div class="modal-body"><div id="applicants-container"></div></div>
+  </div>
+</div>
+
+<!-- Apply Job (Seeker) -->
+<div class="modal-overlay" id="modal-apply" style="display:none" onclick="if(event.target===this)closeModal('modal-apply')">
+  <div class="modal">
+    <div class="modal-header"><h3 id="apply-modal-title">Apply for Job</h3><button class="modal-close" onclick="closeModal('modal-apply')">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="apply-job-id"/>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Resume Link (Google Drive / Portfolio URL)</label>
+          <input id="apply-resume" class="form-control" placeholder="https://drive.google.com/..." type="url"/>
+        </div>
+        <p style="font-size:13px;color:var(--muted)">Your profile and resume will be shared with the recruiter upon submission.</p>
+        <div class="form-actions">
+          <button class="btn btn-ghost" onclick="closeModal('modal-apply')">Cancel</button>
+          <button class="btn btn-success" onclick="submitApplication()">Submit Application</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Report Job / Resume -->
+<div class="modal-overlay" id="modal-report" style="display:none" onclick="if(event.target===this)closeModal('modal-report')">
+  <div class="modal">
+    <div class="modal-header"><h3 id="report-modal-title">Report Job</h3><button class="modal-close" onclick="closeModal('modal-report')">&times;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="report-job-id"/>
+      <input type="hidden" id="report-type" value="job"/>
+      <input type="hidden" id="report-user-id"/>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Reason <span class="req">*</span></label>
+          <select id="report-reason" class="form-control">
+            <option value="">Select a reason...</option>
+            <option>Scam / Fraudulent</option>
+            <option>Inappropriate Content</option>
+            <option>Duplicate Listing</option>
+            <option>Misleading Information</option>
+            <option>Fake Resume</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Additional Details</label>
+          <textarea id="report-desc" class="form-control" placeholder="Describe the issue..." rows="3"></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-ghost" onclick="closeModal('modal-report')">Cancel</button>
+          <button class="btn btn-danger" onclick="submitReport()">Submit Report</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
